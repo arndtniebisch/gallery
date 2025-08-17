@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fullscreen Carousel</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body,
+      html {
+        height: 100%;
+        width: 100%;
+        font-family: sans-serif;
+        background-color: rgb(65, 64, 64);
+      }
+      .carousel {
+        position: relative;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+      }
+      .slides {
+        display: flex;
+        height: 100%;
+        width: 100%;
+        transition: transform 0.6s ease-in-out;
+      }
+      .slide {
+        min-width: 100%;
+        height: 100%;
+        position: relative;
+      }
+      .slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .caption {
+        position: absolute;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: #fff;
+        font-size: 2rem;
+        text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+      }
+      /* Side buttons */
+      .side-btn {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        padding: 12px 20px;
+        border: none;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.6);
+        color: white;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: background 0.3s;
+        z-index: 10;
+      }
+      .side-btn:hover {
+        background: rgba(255, 255, 255, 0.8);
+        color: black;
+      }
+      #prev {
+        left: 20px;
+      }
+      #next {
+        right: 20px;
+      }
+      /* Bottom button */
+      .bottom-btn {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        background: rgba(0, 0, 0, 0.6);
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+        z-index: 10;
+      }
+      .bottom-btn:hover {
+        background: rgba(255, 255, 255, 0.8);
+        color: black;
+      }
+
+      .top-btn {
+        position: relative;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        background: transparent;
+        color: white;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+        z-index: 10;
+      }
+      .visible {
+        display: flex;
+      }
+      .invisible {
+        display: none;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 15px;
+        max-width: 75%;
+        margin: 25px auto;
+      }
+
+      .gallery img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.3s;
+      }
+
+      .gallery img:hover {
+        transform: scale(1.05);
+      }
+
+      /* Lightbox overlay */
+      .lightbox {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.95);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        cursor: pointer;
+      }
+
+      .lightbox img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* preserves aspect ratio and fills screen */
+      }
+
+      .close {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        font-size: 2rem;
+        color: #fff;
+        text-decoration: none;
+        font-weight: bold;
+        z-index: 1001;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="carousel">
+      <div class="slides">
+        <div class="slide slide1">
+          <img
+            src="https://fastly.picsum.photos/id/966/1920/1080.jpg?hmac=TF6w-lgKdpTjVwIy_B239gv9yxmKBGdIcjWbpW2Uuzo"
+            alt="Slide 1"
+          />
+          <div class="caption">Slide One</div>
+        </div>
+        <div class="slide slide2">
+          <img
+            src="https://fastly.picsum.photos/id/513/1920/1080.jpg?hmac=WIvYoRqFvb95UUD0U0O9P6EuvD6qinoUa8sTVWThEF4"
+            alt="Slide 2"
+          />
+          <div class="caption">Slide Two</div>
+        </div>
+        <div class="slide slide3">
+          <img
+            src="https://fastly.picsum.photos/id/775/1920/1080.jpg?hmac=zpdpIK4jAk62DO5dbtC-R9KZ2ctgJXe9WdqCIgV7stI"
+            alt="Slide 3"
+          />
+          <div class="caption">Slide Three</div>
+        </div>
+      </div>
+      <!-- Side Buttons -->
+      <button id="prev" class="side-btn">&#10094;</button>
+      <button id="next" class="side-btn">&#10095;</button>
+      <!-- Bottom Button -->
+      <button class="bottom-btn" onclick="goToGallery()">
+        <svg
+          width="24"
+          height="36"
+          viewBox="0 0 24 36"
+          fill="none"
+          stroke="white"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <!-- Shaft -->
+          <line x1="12" y1="0" x2="12" y2="28" />
+          <!-- Sharp tip -->
+          <polyline points="6,28 12,36 18,28" />
+        </svg>
+      </button>
+    </div>
+
+    <button class="top-btn invisible" onclick="goToSlideShow()">
+      <svg
+        width="24"
+        height="36"
+        viewBox="0 0 24 36"
+        fill="none"
+        stroke="white"
+        stroke-width="3"
+        stroke-linecap="round"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <!-- Shaft -->
+        <line x1="12" y1="6" x2="12" y2="36" />
+        <!-- Open tip -->
+        <line x1="6" y1="12" x2="12" y2="6" />
+        <line x1="18" y1="12" x2="12" y2="6" />
+      </svg>
+    </button>
+
+    <div class="gallery" id="gallery"></div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+      <a href="#" class="close">&times;</a>
+      <img id="lightboxImg" src="" alt="Fullscreen view" />
+    </div>
+    <script>
+      const slides = document.querySelectorAll(".slide");
+      const slideCount = document.querySelectorAll(".slide").length;
+      let index = 1;
+      let autoPlayInterval;
+
+      function goToGallery() {
+        console.log("GOTOGALLERY");
+        document.querySelector(".carousel").classList.add("invisible");
+        document.querySelector(".top-btn").classList.remove("invisible");
+      }
+
+      function goToSlideShow() {
+        console.log("GOTOGALLERY");
+        document.querySelector(".carousel").classList.remove("invisible");
+        document.querySelector(".top-btn").classList.add("invisible");
+      }
+
+      function updateSlide(index) {
+        //slides.style.transform = `translateX(-${index * 100}%)`;
+        slides.forEach((slide) => {
+          slide.classList.remove("invisible");
+          if (slide.classList.contains(`slide${index}`)) {
+            slide.classList.add("visible");
+          } else {
+            slide.classList.add("invisible");
+          }
+        });
+      }
+
+      function nextSlide() {
+        // index = (index + 1) % slideCount;
+        index = index + 1 > slideCount ? (index = 1) : index + 1;
+
+        updateSlide(index);
+      }
+
+      function prevSlide() {
+        index = (index - 1 + slideCount) % slideCount;
+        updateSlide();
+      }
+
+      document.getElementById("next").addEventListener("click", () => {
+        nextSlide();
+        resetAutoPlay();
+      });
+
+      document.getElementById("prev").addEventListener("click", () => {
+        prevSlide();
+        resetAutoPlay();
+      });
+
+      // Auto-play every 5 seconds
+      function startAutoPlay() {
+        autoPlayInterval = setInterval(nextSlide, 5000);
+      }
+
+      function resetAutoPlay() {
+        clearInterval(autoPlayInterval);
+        startAutoPlay();
+      }
+
+      // Start autoplay when page loads
+      startAutoPlay();
+    </script>
+
+    <script>
+      const gallery = document.getElementById("gallery");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+
+      const images = [
+        "https://fastly.picsum.photos/id/433/800/600.jpg?hmac=ruvCZ3Yg7hrWabvzvsKaof-NOv-gZaE2Ga-JhN82f_k",
+        "https://fastly.picsum.photos/id/159/800/600.jpg?hmac=89QnZG56abEepCqOoE2RNHLva_F7IJ-XNr6ftZE-sDo",
+        "https://fastly.picsum.photos/id/217/800/600.jpg?hmac=rsM7O0BELJ05CB4C58avdtVkZCfXBo9SNWf18jvY2F0",
+        "https://fastly.picsum.photos/id/630/800/600.jpg?hmac=iNZQJC680Kvyhhmi2ur0mcKvNcssr6Y5aLnv7pKUQP0",
+        "https://fastly.picsum.photos/id/85/800/600.jpg?hmac=MfzS5i_HT0akpnB9vy4UUJUjVRHvJqmGkLbkG9a6JEo",
+        "https://fastly.picsum.photos/id/294/800/600.jpg?hmac=X4RiVynizog5zMK1YZqNYt7sT1XJVHx4bRv9ZDCpPwI",
+        "https://fastly.picsum.photos/id/888/800/600.jpg?hmac=G7f8eYeHyKrKnKXNIBtXgxM-86vi-yvgmQ-Wb4v8T7I",
+        "https://fastly.picsum.photos/id/278/800/600.jpg?hmac=Rko9uxczkt5wJlYB437-YLzfL3EY6h209A2tYz_9FRw",
+      ];
+
+      // Load  images
+      for (let i = 0; i <= images.length-1; i++) {
+        const img = document.createElement("img");
+        img.src = images[i];
+        img.alt = `Image ${i}`;
+        img.addEventListener("click", () => {
+          lightboxImg.src = images[i];
+          lightbox.style.display = "flex";
+        });
+
+        gallery.appendChild(img);
+      }
+
+      // Close lightbox on click outside image or on close button
+      document.querySelector(".close").addEventListener("click", () => {
+        lightbox.style.display = "none";
+      });
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.style.display = "none";
+      });
+    </script>
+  </body>
+</html>
